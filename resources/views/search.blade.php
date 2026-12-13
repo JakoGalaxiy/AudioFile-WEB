@@ -9,7 +9,6 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}?v=2.0">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2.0">
 
-    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
@@ -247,55 +246,6 @@
             width: 100px; height: 100px; border-radius: 50%; background: #2CE4F5; color: #13161F;
             display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; margin: 0 auto 12px auto;
         }
-
-        /* Reproductor Video.js */
-        #audio-player-container {
-            position: fixed; bottom: 0; left: 0; width: 100%; height: 72px;
-            background-color: #181C27 !important; border-top: 1px solid rgba(44, 228, 245, 0.15);
-            display: none; align-items: center; justify-content: space-between; padding: 0 16px;
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.5); z-index: 1000;
-        }
-        /* Ocultar elementos innecesarios de Video.js */
-        .video-js .vjs-big-play-button,
-        .video-js .vjs-fullscreen-control,
-        .video-js .vjs-picture-in-picture-control,
-        .video-js .vjs-modal-dialog,
-        .video-js .vjs-text-track-settings,
-        .video-js .vjs-time-divider,
-        .video-js .vjs-play-control,
-        .video-js .vjs-current-time,
-        .video-js .vjs-duration,
-        .video-js .vjs-volume-panel,
-        .video-js .vjs-remaining-time {
-            display: none !important;
-        }
-        
-        .video-js { position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 4px !important; background-color: transparent !important; }
-        .video-js .vjs-control-bar { display: flex !important; background: transparent !important; align-items: center !important; height: 4px !important; width: 100% !important; position: absolute !important; top: 0 !important; padding: 0 !important; }
-        .video-js .vjs-progress-control { position: absolute !important; top: -4px !important; left: 0 !important; width: 100% !important; height: 6px !important; cursor: pointer; }
-        .video-js .vjs-progress-holder { height: 4px !important; border-radius: 0 !important; background-color: rgba(255, 255, 255, 0.2) !important; margin: 0 !important; }
-        .video-js .vjs-play-progress { background-color: #2CE4F5 !important; border-radius: 0 !important; }
-        .video-js .vjs-play-progress:before { display: none !important; }
-
-        .player-left-section { display: flex; align-items: center; gap: 12px; width: 30%; min-width: 200px; }
-        .player-cover-img { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; background-color: #252D42; }
-        .player-meta-info { display: flex; flex-direction: column; overflow: hidden; }
-        #player-song-title { font-size: 14px; font-weight: bold; color: #F1F1F1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        #player-song-details { font-size: 12px; color: #AAAAAA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-        .player-center-section { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
-        .player-controls-row { display: flex; align-items: center; gap: 20px; }
-        .player-controls-row button { background: transparent; border: none; color: #A0AEC0; font-size: 15px; cursor: pointer; transition: color 0.2s; }
-        .player-controls-row button:hover { color: #FFFFFF; }
-        .player-controls-row button.active { color: #2CE4F5 !important; }
-        .btn-main-play { background: #2CE4F5 !important; color: #13161F !important; width: 34px; height: 34px; border-radius: 50%; display: flex !important; align-items: center; justify-content: center; font-size: 13px !important; }
-        .player-time-indicators { font-size: 11px; color: #6A7B92; display: flex; gap: 6px; }
-
-        .player-right-section { display: flex; align-items: center; justify-content: flex-end; gap: 15px; width: 30%; }
-        .player-like-buttons { display: flex; align-items: center; gap: 12px; }
-        .player-like-buttons button { background: transparent; border: none; color: #6A7B92; font-size: 14px; cursor: pointer; }
-        .volume-control-wrapper { display: flex; align-items: center; gap: 8px; color: #6A7B92; }
-        .volume-control-wrapper input[type="range"] { width: 80px; accent-color: #2CE4F5; cursor: pointer; }
     </style>
 </head>
 
@@ -343,16 +293,16 @@
                         <a href="{{ route('home') }}"><i class="fa-solid fa-house"></i> Inicio</a>
                     </li>
                     <li class="sidebar-item">
-                        <a href="#"><i class="fa-solid fa-compass"></i> Explorar</a>
+                        <a href="{{ route('explore') }}"><i class="fa-solid fa-compass"></i> Explorar</a>
                     </li>
                 </ul>
             </div>
             <div>
                 <div class="sidebar-group-title">Tu Biblioteca</div>
                 <ul class="sidebar-menu">
-                    <li class="sidebar-item"><a href="#"><i class="fa-solid fa-heart"></i> Favoritos</a></li>
+                    <li class="sidebar-item"><a href="{{ route('favorites') }}"><i class="fa-solid fa-heart"></i> Favoritos</a></li>
                     <li class="sidebar-item"><a href="#"><i class="fa-solid fa-clock"></i> Recientes</a></li>
-                    <li class="sidebar-item"><a href="#"><i class="fa-solid fa-user-gear"></i> Artistas</a></li>
+                    <li class="sidebar-item"><a href="{{ route('artists') }}"><i class="fa-solid fa-user-gear"></i> Artistas</a></li>
                 </ul>
             </div>
             <div>
@@ -397,46 +347,7 @@
         </main>
     </div>
 
-    <!-- Reproductor de Audio Inferior -->
-    <div id="audio-player-container">
-        <audio id="main-audio-player" class="video-js vjs-default-skin" preload="auto"></audio>
-
-        <div class="player-left-section">
-            <img id="player-cover-preview" src="" alt="Cover" class="player-cover-img" style="display: none;">
-            <div class="player-meta-info">
-                <div id="player-song-title">Selecciona una canción</div>
-                <div id="player-song-details">Artista • Álbum • Año</div>
-            </div>
-        </div>
-
-        <div class="player-center-section">
-            <div class="player-controls-row">
-                <button type="button" id="btn-shuffle" title="Aleatorio"><i class="fa-solid fa-shuffle"></i></button>
-                <button type="button" id="btn-prev" title="Anterior"><i class="fa-solid fa-backward-step"></i></button>
-                <button type="button" id="btn-toggle-play" class="btn-main-play" title="Reproducir/Pausar"><i class="fa-solid fa-play" id="play-pause-icon"></i></button>
-                <button type="button" id="btn-next" title="Siguiente"><i class="fa-solid fa-forward-step"></i></button>
-                <button type="button" id="btn-repeat" title="Repetir"><i class="fa-solid fa-repeat"></i></button>
-            </div>
-            <div class="player-time-indicators">
-                <span id="current-time-label">0:00</span> / <span id="duration-time-label">0:00</span>
-            </div>
-        </div>
-
-        <div class="player-right-section">
-            <div class="player-like-buttons">
-                <button type="button" title="Me gusta"><i class="fa-regular fa-thumbs-up"></i></button>
-                <button type="button" title="No me gusta"><i class="fa-regular fa-thumbs-down"></i></button>
-            </div>
-            <div class="volume-control-wrapper">
-                <button type="button" id="btn-mute" style="background:transparent; border:none; color:#6A7B92; cursor:pointer; padding:0; display:flex; align-items:center;" title="Silenciar/Restaurar">
-                    <i class="fa-solid fa-volume-high" id="volume-icon"></i>
-                </button>
-                <input type="range" id="custom-volume-slider" min="0" max="1" step="0.01" value="1">
-            </div>
-        </div>
-    </div>
-
-    <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+    @include('partials.global-player')
 
     <script>
         // Corregir portadas locales / relativas
@@ -614,8 +525,9 @@
                         artists.slice(0, 2).forEach(artist => {
                             const nameHighlighted = highlightMatch(artist.stage_name, query);
                             const firstLetter = artist.stage_name.charAt(0).toUpperCase();
+                            const artistProfileUrl = `{{ url('/artist') }}/${encodeURIComponent(artist.stage_name)}`;
                             html += `
-                                <div class="suggestion-item" onclick="selectSearchQuery('${artist.stage_name.replace(/'/g, "\\'")}')">
+                                <a href="${artistProfileUrl}" class="suggestion-item">
                                     <div class="suggestion-thumb circle" style="display:flex; align-items:center; justify-content:center; background:#2CE4F5; color:#13161F; font-weight:bold;">
                                         ${firstLetter}
                                     </div>
@@ -623,7 +535,7 @@
                                         <div class="suggestion-title">${nameHighlighted}</div>
                                         <div class="suggestion-subtitle">Artista</div>
                                     </div>
-                                </div>
+                                </a>
                             `;
                         });
 
@@ -635,7 +547,7 @@
                             const artistName = song.album?.artist?.stage_name || 'Artista';
 
                             html += `
-                                <div class="suggestion-item" onclick="playSongFromSuggestion('${song.audio_url || ''}', '${song.title.replace(/'/g, "\\'")}', '${artistName.replace(/'/g, "\\'")}', '${(song.album?.title || '').replace(/'/g, "\\'")}', '${song.album?.release_year || '2026'}', '${cover}')">
+                                <div class="suggestion-item" onclick="playSongFromSuggestion('${song.audio_url || ''}', '${song.title.replace(/'/g, "\\'")}', '${artistName.replace(/'/g, "\\'")}', '${(song.album?.title || '').replace(/'/g, "\\'")}', '${song.album?.release_year || '2026'}', '${cover}', '${song.id || ''}')">
                                     ${cover ? `<img src="${cover}" class="suggestion-thumb" alt="${song.title}" onerror="this.style.display='none'">` : `<div class="suggestion-thumb" style="background:#252D42;"></div>`}
                                     <div class="suggestion-info">
                                         <div class="suggestion-title">${titleHighlighted}</div>
@@ -675,31 +587,6 @@
                 document.getElementById('search-form').submit();
             };
 
-            // Función para reproducir directamente una canción desde la sugerencia
-            window.playSongFromSuggestion = function (audioUrl, title, artist, album, year, cover) {
-                if (searchSuggestions) searchSuggestions.classList.remove('show');
-                if (!audioUrl) return;
-
-                const resolvedCover = resolveImageUrl(cover);
-
-                playerContainer.style.display = 'flex';
-                if (resolvedCover) {
-                    playerCoverPreview.src = resolvedCover;
-                    playerCoverPreview.style.display = 'block';
-                } else {
-                    playerCoverPreview.style.display = 'none';
-                }
-                playerSongTitle.textContent = title;
-                playerSongDetails.textContent = `${artist} • ${album} • ${year}`;
-
-                player.src({ type: 'audio/mpeg', src: audioUrl });
-                player.ready(() => {
-                    player.play().then(() => {
-                        playPauseIcon.className = "fa-solid fa-pause";
-                    }).catch(err => console.error("Error al reproducir:", err));
-                });
-            };
-
             // --- Petición a la API para cargar la vista principal de búsqueda ---
             if (searchQuery.trim() !== '') {
                 const headers = { 'Accept': 'application/json' };
@@ -726,14 +613,15 @@
                         document.getElementById('artists-result-wrapper').style.display = 'block';
 
                         artists.forEach(artist => {
+                            const artistProfileUrl = `{{ url('/artist') }}/${encodeURIComponent(artist.stage_name)}`;
                             artistsGrid.innerHTML += `
-                                <div class="artist-card">
+                                <a href="${artistProfileUrl}" class="artist-card" style="text-decoration:none; color:inherit; display:block;">
                                     <div class="artist-avatar-circle">
                                         ${artist.stage_name.charAt(0).toUpperCase()}
                                     </div>
                                     <div class="card-title">${artist.stage_name}</div>
                                     <div class="card-artist">Artista</div>
-                                </div>
+                                </a>
                             `;
                         });
                     }
@@ -757,7 +645,8 @@
                                     data-artist="${artistName}"
                                     data-album="${albumTitle}"
                                     data-year="${year}"
-                                    data-cover="${cover}">
+                                    data-cover="${cover}"
+                                    data-id="${song.id || ''}">
                                     <div class="card-img-wrapper">
                                         <div class="play-overlay"><i class="fa-solid fa-play"></i></div>
                                         <img src="${cover}" alt="${song.title}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='https://via.placeholder.com/150/1E2433/FFFFFF?text=Sin+Cover'">
@@ -767,7 +656,9 @@
                                 </div>
                             `;
                         });
-                        attachCardEvents();
+                        if (window.AudioFilePlayer) {
+                            window.AudioFilePlayer.bindCards('#songs-grid .music-card');
+                        }
                     }
                 })
                 .catch(err => {
@@ -776,142 +667,6 @@
                     document.getElementById('no-results').style.display = 'block';
                 });
             }
-
-            // --- Reproductor de Audio (Video.js) ---
-            const player = videojs('main-audio-player', {
-                responsive: true,
-                controls: true,
-                controlBar: {
-                    playToggle: false, currentTimeDisplay: false, progressControl: true,
-                    durationDisplay: false, volumePanel: false, timeDivider: false, fullscreenToggle: false
-                }
-            });
-
-            const playerContainer = document.getElementById('audio-player-container');
-            const playerCoverPreview = document.getElementById('player-cover-preview');
-            const playerSongTitle = document.getElementById('player-song-title');
-            const playerSongDetails = document.getElementById('player-song-details');
-            const btnTogglePlay = document.getElementById('btn-toggle-play');
-            const playPauseIcon = document.getElementById('play-pause-icon');
-            const currentTimeLabel = document.getElementById('current-time-label');
-            const durationTimeLabel = document.getElementById('duration-time-label');
-            const customVolumeSlider = document.getElementById('custom-volume-slider');
-            const volumeIcon = document.getElementById('volume-icon');
-            const btnPrev = document.getElementById('btn-prev');
-            const btnRepeat = document.getElementById('btn-repeat');
-            const btnMute = document.getElementById('btn-mute');
-
-            let savedVolume = localStorage.getItem('audio_player_volume');
-            let initialVol = savedVolume !== null ? parseFloat(savedVolume) : 1;
-
-            player.ready(() => {
-                player.volume(initialVol);
-                customVolumeSlider.value = initialVol;
-                updateVolumeIcon(initialVol);
-            });
-
-            let lastVolume = initialVol > 0 ? initialVol : 1;
-            let isRepeating = false;
-
-            function formatTime(seconds) {
-                if (isNaN(seconds)) return "0:00";
-                const minutes = Math.floor(seconds / 60);
-                const secs = Math.floor(seconds % 60);
-                return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
-            }
-
-            function updateVolumeIcon(vol) {
-                if (vol == 0) volumeIcon.className = "fa-solid fa-volume-xmark";
-                else volumeIcon.className = "fa-solid fa-volume-high";
-            }
-
-            function attachCardEvents() {
-                document.querySelectorAll('.music-card').forEach(card => {
-                    card.addEventListener('click', () => {
-                        const audioUrl = card.getAttribute('data-audio');
-                        const title = card.getAttribute('data-title');
-                        const artist = card.getAttribute('data-artist');
-                        const album = card.getAttribute('data-album');
-                        const year = card.getAttribute('data-year');
-                        const cover = card.getAttribute('data-cover');
-
-                        if (!audioUrl) return;
-
-                        playerContainer.style.display = 'flex';
-
-                        if (cover) {
-                            playerCoverPreview.src = cover;
-                            playerCoverPreview.style.display = 'block';
-                        }
-                        if (title) playerSongTitle.textContent = title;
-                        if (artist || album || year) {
-                            playerSongDetails.textContent = `${artist} • ${album} • ${year}`;
-                        }
-
-                        player.src({ type: 'audio/mpeg', src: audioUrl });
-                        player.ready(() => {
-                            player.play().then(() => {
-                                playPauseIcon.className = "fa-solid fa-pause";
-                            }).catch(err => console.error("Error al reproducir:", err));
-                        });
-                    });
-                });
-            }
-
-            btnTogglePlay.addEventListener('click', () => {
-                if (player.paused()) {
-                    player.play();
-                    playPauseIcon.className = "fa-solid fa-pause";
-                } else {
-                    player.pause();
-                    playPauseIcon.className = "fa-play";
-                }
-            });
-
-            btnPrev.addEventListener('click', () => player.currentTime(0));
-
-            btnRepeat.addEventListener('click', () => {
-                isRepeating = !isRepeating;
-                btnRepeat.classList.toggle('active', isRepeating);
-            });
-
-            player.on('ended', () => {
-                if (isRepeating) {
-                    player.currentTime(0);
-                    player.play();
-                } else {
-                    playPauseIcon.className = "fa-solid fa-play";
-                }
-            });
-
-            btnMute.addEventListener('click', () => {
-                if (player.volume() > 0) {
-                    lastVolume = player.volume();
-                    player.volume(0);
-                    customVolumeSlider.value = 0;
-                    updateVolumeIcon(0);
-                    localStorage.setItem('audio_player_volume', 0);
-                } else {
-                    const restoreVol = lastVolume > 0 ? lastVolume : 0.5;
-                    player.volume(restoreVol);
-                    customVolumeSlider.value = restoreVol;
-                    updateVolumeIcon(restoreVol);
-                    localStorage.setItem('audio_player_volume', restoreVol);
-                }
-            });
-
-            player.on('timeupdate', () => {
-                currentTimeLabel.textContent = formatTime(player.currentTime());
-                durationTimeLabel.textContent = formatTime(player.duration());
-            });
-
-            customVolumeSlider.addEventListener('input', (e) => {
-                const vol = parseFloat(e.target.value);
-                player.volume(vol);
-                if (vol > 0) lastVolume = vol;
-                updateVolumeIcon(vol);
-                localStorage.setItem('audio_player_volume', vol);
-            });
         });
 
         function toggleProfileMenu(event) {
