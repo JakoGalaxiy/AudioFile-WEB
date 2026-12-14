@@ -333,6 +333,44 @@
             border-radius: 10px;
             margin-left: auto;
         }
+        .modal-input-group {
+            background-color: #151924;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(44, 228, 245, 0.15);
+            transition: border-color 0.25s ease;
+        }
+        .modal-input-group:focus-within { border-color: #2CE4F5; }
+        .modal-input-group i { color: #6A7B92; margin-right: 10px; width: 16px; text-align: center; }
+        .modal-input-group input, .modal-input-group select {
+            background: transparent;
+            border: none;
+            color: #FFFFFF;
+            padding: 12px 0;
+            width: 100%;
+            font-size: 13px;
+            outline: none;
+        }
+        .modal-input-group select option { background-color: #151924; color: #FFFFFF; }
+        .modal-error {
+            background-color: rgba(255, 75, 75, 0.12);
+            border: 1px solid rgba(255, 75, 75, 0.35);
+            color: #FF4B4B;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-bottom: 14px;
+            display: none;
+        }
+        .btn-edit {
+            color: #2CE4F5;
+            border-color: rgba(44, 228, 245, 0.3);
+            background-color: rgba(44, 228, 245, 0.08);
+        }
+        .btn-edit:hover { background-color: rgba(44, 228, 245, 0.2); }
     </style>
 </head>
 <body>
@@ -366,6 +404,9 @@
             </li>
             <li class="admin-menu-item" onclick="switchSection('users-section', this)">
                 <a><i class="fa-solid fa-users"></i> Oyentes</a>
+            </li>
+            <li class="admin-menu-item" onclick="switchSection('admins-section', this)">
+                <a><i class="fa-solid fa-user-shield"></i> Administradores</a>
             </li>
         </ul>
     </aside>
@@ -469,14 +510,24 @@
             </div>
         </section>
 
-        <!-- Seccion: Artistas -->
+        <!-- Sección: Artistas (role_id = 2 o perfiles sin reclamar) -->
         <section id="artists-section" class="content-section">
+            <div class="section-toolbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass" style="color:#6A7B92;"></i>
+                    <input type="text" id="artists-search-input" placeholder="Buscar artista por nombre artístico...">
+                </div>
+                <button class="btn-action-primary" onclick="openArtistModal()">
+                    <i class="fa-solid fa-plus"></i> Nuevo Artista
+                </button>
+            </div>
             <div class="data-table-wrapper">
                 <table class="data-table">
                     <thead>
                         <tr>
                             <th>Nombre Artístico</th>
-                            <th>Estado Verificación</th>
+                            <th>Usuario Asociado</th>
+                            <th>Estado</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -485,8 +536,17 @@
             </div>
         </section>
 
-        <!-- Seccion: Usuarios -->
+        <!-- Sección: Oyentes (role_id = 1) -->
         <section id="users-section" class="content-section">
+            <div class="section-toolbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass" style="color:#6A7B92;"></i>
+                    <input type="text" id="listeners-search-input" placeholder="Buscar oyente por usuario o correo...">
+                </div>
+                <button class="btn-action-primary" onclick="openUserModal(1)">
+                    <i class="fa-solid fa-user-plus"></i> Nuevo Oyente
+                </button>
+            </div>
             <div class="data-table-wrapper">
                 <table class="data-table">
                     <thead>
@@ -494,9 +554,36 @@
                             <th>Usuario</th>
                             <th>Email</th>
                             <th>Fecha Registro</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="users-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Sección: Administradores (role_id = 3) -->
+        <section id="admins-section" class="content-section">
+            <div class="section-toolbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass" style="color:#6A7B92;"></i>
+                    <input type="text" id="admins-search-input" placeholder="Buscar administrador por usuario o correo...">
+                </div>
+                <button class="btn-action-primary" onclick="openUserModal(3)">
+                    <i class="fa-solid fa-user-shield"></i> Nuevo Administrador
+                </button>
+            </div>
+            <div class="data-table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Email</th>
+                            <th>Fecha Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admins-table-body"></tbody>
                 </table>
             </div>
         </section>
@@ -513,6 +600,72 @@
                 <button class="btn-secondary" onclick="closeRejectModal()">Cancelar</button>
                 <button class="btn-action-primary" id="confirm-reject-btn" style="background:#FF4B4B; color:#FFF;" onclick="confirmRejection()">Confirmar Rechazo</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal Crear / Editar Usuario (Oyente / Admin) -->
+    <div class="modal-overlay" id="user-modal">
+        <div class="modal-card">
+            <h3 id="user-modal-title">Crear Usuario</h3>
+            <p style="font-size:12px; color:#6A7B92; margin-top:4px; margin-bottom:16px;" id="user-modal-subtitle">
+                Completa los datos para registrar la cuenta.
+            </p>
+            <div id="user-modal-error" class="modal-error"></div>
+
+            <form id="user-crud-form">
+                <input type="hidden" id="user-form-id">
+                <input type="hidden" id="user-form-role">
+
+                <div class="modal-input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="user-form-username" placeholder="Nombre de usuario" required>
+                </div>
+
+                <div class="modal-input-group">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="user-form-email" placeholder="Correo electrónico" required>
+                </div>
+
+                <div class="modal-input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="user-form-password" placeholder="Contraseña (mín. 8 caracteres)">
+                </div>
+
+                <div class="modal-input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="user-form-password-confirm" placeholder="Confirmar contraseña">
+                </div>
+
+                <div class="modal-actions" style="margin-top: 18px;">
+                    <button type="button" class="btn-secondary" onclick="closeUserModal()">Cancelar</button>
+                    <button type="submit" class="btn-action-primary" id="user-form-submit">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Crear / Editar Artista (Solo stage_name para reclamar) -->
+    <div class="modal-overlay" id="artist-modal">
+        <div class="modal-card">
+            <h3 id="artist-modal-title">Crear Perfil de Artista</h3>
+            <p style="font-size:12px; color:#6A7B92; margin-top:4px; margin-bottom:16px;">
+                Solo ingresa el nombre artístico. El perfil quedará disponible para que un usuario pueda reclamarlo y subir sus canciones.
+            </p>
+            <div id="artist-modal-error" class="modal-error"></div>
+
+            <form id="artist-crud-form">
+                <input type="hidden" id="artist-form-id">
+
+                <div class="modal-input-group">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                    <input type="text" id="artist-form-stage-name" placeholder="Nombre artístico" required>
+                </div>
+
+                <div class="modal-actions" style="margin-top: 18px;">
+                    <button type="button" class="btn-secondary" onclick="closeArtistModal()">Cancelar</button>
+                    <button type="submit" class="btn-action-primary" id="artist-form-submit">Guardar Artista</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -588,14 +741,16 @@
                 'albums-section': 'Gestión de Álbumes',
                 'artists-section': 'Perfiles de Artistas',
                 'requests-section': 'Solicitudes de Artistas Pendientes',
-                'users-section': 'Gestión de Usuarios (Oyentes)'
+                'users-section': 'Gestión de Usuarios (Oyentes)',
+                'admins-section': 'Gestión de Administradores'
             };
             document.getElementById('page-title').textContent = titles[sectionId] || 'Panel de Administración';
 
-            // Si se selecciona la sección de solicitudes, recargar la lista
-            if (sectionId === 'requests-section') {
-                loadArtistRequests();
-            }
+            // Cargar los datos correspondientes al cambiar de pestaña
+            if (sectionId === 'requests-section') loadArtistRequests();
+            if (sectionId === 'users-section') loadUsersByRole(1);
+            if (sectionId === 'admins-section') loadUsersByRole(3);
+            if (sectionId === 'artists-section') loadAdminArtists();
         }
 
         let currentStatusFilter = 'pending';
@@ -772,6 +927,342 @@
                 confirmBtn.textContent = originalText;
             }
         }
+
+        let cachedUsersByRole = { 1: [], 3: [] };
+        let cachedAdminArtists = [];
+
+        // --- CONSULTAR USUARIOS POR ROL (1 = Oyente, 3 = Admin) ---
+        async function loadUsersByRole(roleId) {
+            const token = localStorage.getItem('auth_token');
+            const tbodyId = roleId === 3 ? 'admins-table-body' : 'users-table-body';
+            const tbody = document.getElementById(tbodyId);
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#6A7B92; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</td></tr>`;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/admin/users?role_id=${roleId}`, {
+                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                });
+                const result = await res.json();
+                const list = result.data || [];
+                cachedUsersByRole[roleId] = list;
+                renderUsersTable(roleId, list);
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#FF4B4B; padding:30px;">Error al cargar usuarios.</td></tr>`;
+            }
+        }
+
+        function renderUsersTable(roleId, list) {
+            const tbodyId = roleId === 3 ? 'admins-table-body' : 'users-table-body';
+            const tbody = document.getElementById(tbodyId);
+            const currentUser = JSON.parse(localStorage.getItem('user_data') || '{}');
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#6A7B92; padding:30px;">No hay usuarios registrados en esta categoría.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(u => {
+                const date = u.created_at ? new Date(u.created_at).toLocaleDateString('es-ES') : 'N/A';
+                const isSelf = String(currentUser.id) === String(u.id);
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(u.username)}</strong> ${isSelf ? '<span class="badge badge-approved" style="margin-left:6px;">Tú</span>' : ''}</td>
+                        <td>${escapeHtml(u.email)}</td>
+                        <td>${escapeHtml(date)}</td>
+                        <td>
+                            <button class="btn-table-action btn-edit" onclick="openUserModal(${roleId}, '${u.id}')">
+                                <i class="fa-solid fa-pen"></i> Editar
+                            </button>
+                            ${!isSelf ? `
+                            <button class="btn-table-action btn-reject" onclick="deleteUser('${u.id}', ${roleId})">
+                                <i class="fa-solid fa-trash"></i> Eliminar
+                            </button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openUserModal(roleId, userId = null) {
+            const modal = document.getElementById('user-modal');
+            const errBox = document.getElementById('user-modal-error');
+            errBox.style.display = 'none';
+
+            document.getElementById('user-form-id').value = userId || '';
+            document.getElementById('user-form-role').value = roleId;
+            document.getElementById('user-form-password').value = '';
+            document.getElementById('user-form-password-confirm').value = '';
+
+            const roleLabel = roleId === 3 ? 'Administrador' : 'Oyente';
+            const passInput = document.getElementById('user-form-password');
+            const passConfirm = document.getElementById('user-form-password-confirm');
+
+            if (userId) {
+                const user = (cachedUsersByRole[roleId] || []).find(u => String(u.id) === String(userId));
+                document.getElementById('user-modal-title').textContent = `Editar ${roleLabel}`;
+                document.getElementById('user-modal-subtitle').textContent = 'Deja la contraseña vacía si no deseas cambiarla.';
+                document.getElementById('user-form-username').value = user ? user.username : '';
+                document.getElementById('user-form-email').value = user ? user.email : '';
+                passInput.required = false;
+                passConfirm.required = false;
+            } else {
+                document.getElementById('user-modal-title').textContent = `Nuevo ${roleLabel}`;
+                document.getElementById('user-modal-subtitle').textContent = `Registra una nueva cuenta con rol de ${roleLabel}.`;
+                document.getElementById('user-form-username').value = '';
+                document.getElementById('user-form-email').value = '';
+                passInput.required = true;
+                passConfirm.required = true;
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeUserModal() {
+            document.getElementById('user-modal').style.display = 'none';
+        }
+
+        document.getElementById('user-crud-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = localStorage.getItem('auth_token');
+            const errBox = document.getElementById('user-modal-error');
+            const submitBtn = document.getElementById('user-form-submit');
+            errBox.style.display = 'none';
+
+            const userId = document.getElementById('user-form-id').value;
+            const roleId = parseInt(document.getElementById('user-form-role').value, 10);
+            const payload = {
+                username: document.getElementById('user-form-username').value.trim(),
+                email: document.getElementById('user-form-email').value.trim(),
+                role_id: roleId
+            };
+
+            const password = document.getElementById('user-form-password').value;
+            const passwordConfirm = document.getElementById('user-form-password-confirm').value;
+
+            if (password || !userId) {
+                if (password !== passwordConfirm) {
+                    errBox.textContent = 'Las contraseñas no coinciden.';
+                    errBox.style.display = 'block';
+                    return;
+                }
+                payload.password = password;
+                payload.password_confirmation = passwordConfirm;
+            }
+
+            submitBtn.disabled = true;
+            try {
+                const url = userId ? `${API_BASE_URL}/admin/users/${userId}` : `${API_BASE_URL}/admin/users`;
+                const method = userId ? 'PUT' : 'POST';
+
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+
+                if (!res.ok) {
+                    const firstErr = result.errors ? Object.values(result.errors)[0][0] : (result.message || 'Error al guardar.');
+                    errBox.textContent = firstErr;
+                    errBox.style.display = 'block';
+                    return;
+                }
+
+                closeUserModal();
+                loadUsersByRole(roleId);
+            } catch (err) {
+                errBox.textContent = 'Error de conexión con la API.';
+                errBox.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        async function deleteUser(userId, roleId) {
+            if (!confirm('¿Seguro que deseas eliminar este usuario permanentemente?')) return;
+            const token = localStorage.getItem('auth_token');
+            try {
+                const res = await fetch(`${API_BASE_URL}/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                });
+                const result = await res.json();
+                if (!res.ok) {
+                    alert(result.message || 'No se pudo eliminar el usuario.');
+                    return;
+                }
+                loadUsersByRole(roleId);
+            } catch (err) {
+                alert('Error de conexión al eliminar usuario.');
+            }
+        }
+
+        // --- GESTIÓN DE ARTISTAS (SOLO stage_name) ---
+        async function loadAdminArtists() {
+            const token = localStorage.getItem('auth_token');
+            const tbody = document.getElementById('artists-table-body');
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#6A7B92; padding:30px;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando artistas...</td></tr>`;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/admin/artists`, {
+                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                });
+                const result = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(result.message || `Error HTTP ${res.status}`);
+                }
+
+                cachedAdminArtists = Array.isArray(result.data) ? result.data : [];
+                renderAdminArtistsTable(cachedAdminArtists);
+            } catch (err) {
+                console.error('Error en loadAdminArtists:', err);
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#FF4B4B; padding:30px;">Error: ${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        function renderAdminArtistsTable(list) {
+            const tbody = document.getElementById('artists-table-body');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#6A7B92; padding:30px;">No hay artistas registrados.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(a => {
+                const claimed = a.user_id || a.user;
+                const userCol = claimed
+                    ? `<span>${escapeHtml(a.user?.username || 'Reclamado')}</span>`
+                    : `<span class="badge badge-pending">Sin reclamar</span>`;
+                const statusBadge = a.verification_status === 'verified'
+                    ? `<span class="badge badge-approved">Verificado</span>`
+                    : `<span class="badge badge-pending">${escapeHtml(a.verification_status || 'Pendiente')}</span>`;
+
+                return `
+                    <tr>
+                        <td><strong style="color:#2CE4F5;">${escapeHtml(a.stage_name)}</strong></td>
+                        <td>${userCol}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn-table-action btn-edit" onclick="openArtistModal('${a.id}')">
+                                <i class="fa-solid fa-pen"></i> Editar
+                            </button>
+                            <button class="btn-table-action btn-reject" onclick="deleteArtist('${a.id}')">
+                                <i class="fa-solid fa-trash"></i> Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openArtistModal(artistId = null) {
+            const modal = document.getElementById('artist-modal');
+            const errBox = document.getElementById('artist-modal-error');
+            errBox.style.display = 'none';
+
+            document.getElementById('artist-form-id').value = artistId || '';
+            if (artistId) {
+                const artist = cachedAdminArtists.find(a => String(a.id) === String(artistId));
+                document.getElementById('artist-modal-title').textContent = 'Editar Artista';
+                document.getElementById('artist-form-stage-name').value = artist ? artist.stage_name : '';
+            } else {
+                document.getElementById('artist-modal-title').textContent = 'Crear Perfil de Artista';
+                document.getElementById('artist-form-stage-name').value = '';
+            }
+            modal.style.display = 'flex';
+            document.getElementById('artist-form-stage-name').focus();
+        }
+
+        function closeArtistModal() {
+            document.getElementById('artist-modal').style.display = 'none';
+        }
+
+        document.getElementById('artist-crud-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = localStorage.getItem('auth_token');
+            const errBox = document.getElementById('artist-modal-error');
+            const submitBtn = document.getElementById('artist-form-submit');
+            errBox.style.display = 'none';
+
+            const artistId = document.getElementById('artist-form-id').value;
+            const stageName = document.getElementById('artist-form-stage-name').value.trim();
+
+            submitBtn.disabled = true;
+            try {
+                const url = artistId ? `${API_BASE_URL}/admin/artists/${artistId}` : `${API_BASE_URL}/admin/artists`;
+                const method = artistId ? 'PUT' : 'POST';
+
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ stage_name: stageName })
+                });
+                const result = await res.json();
+
+                if (!res.ok) {
+                    const firstErr = result.errors ? Object.values(result.errors)[0][0] : (result.message || 'Error al guardar artista.');
+                    errBox.textContent = firstErr;
+                    errBox.style.display = 'block';
+                    return;
+                }
+
+                closeArtistModal();
+                loadAdminArtists();
+            } catch (err) {
+                errBox.textContent = 'Error de conexión con la API.';
+                errBox.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        async function deleteArtist(artistId) {
+            if (!confirm('¿Seguro que deseas eliminar este perfil de artista?')) return;
+            const token = localStorage.getItem('auth_token');
+            try {
+                const res = await fetch(`${API_BASE_URL}/admin/artists/${artistId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                });
+                if (res.ok) loadAdminArtists();
+                else alert('No se pudo eliminar el artista.');
+            } catch (err) {
+                alert('Error de conexión al eliminar artista.');
+            }
+        }
+
+        // --- FILTROS DE BÚSQUEDA EN TIEMPO REAL ---
+        document.getElementById('listeners-search-input')?.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            const filtered = (cachedUsersByRole[1] || []).filter(u =>
+                (u.username || '').toLowerCase().includes(term) || (u.email || '').toLowerCase().includes(term)
+            );
+            renderUsersTable(1, filtered);
+        });
+
+        document.getElementById('admins-search-input')?.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            const filtered = (cachedUsersByRole[3] || []).filter(u =>
+                (u.username || '').toLowerCase().includes(term) || (u.email || '').toLowerCase().includes(term)
+            );
+            renderUsersTable(3, filtered);
+        });
+
+        document.getElementById('artists-search-input')?.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            const filtered = cachedAdminArtists.filter(a =>
+                (a.stage_name || '').toLowerCase().includes(term)
+            );
+            renderAdminArtistsTable(filtered);
+        });
     </script>
 </body>
 </html>
